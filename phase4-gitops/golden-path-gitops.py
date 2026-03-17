@@ -10,6 +10,7 @@ import re
 import subprocess
 import yaml
 from pathlib import Path
+from datetime import datetime
 
 # ── Reuse same TEMPLATE and ENV_DEFAULTS from phase3 ─────────────────────────
 
@@ -110,18 +111,31 @@ def git_push(app_name, manifest):
     app_dir = APPS_DIR / app_name
     app_dir.mkdir(parents=True, exist_ok=True)
     manifest_path = app_dir / "manifest.yaml"
-    manifest_path.write_text(manifest)
-    print(f"📁 Written: {manifest_path.relative_to(Path.cwd())}\n")
 
-    for cmd in [
+    # Add timestamp so every run produces a real new commit
+    timestamped_manifest = manifest + f"\n# deployed: {datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%SZ')}\n"
+    manifest_path.write_text(timestamped_manifest)
+
+    print(f"📁 Written: {manifest_path.relative_to(Path(__file__).parent.parent)}\n")
+
+    cmds = [
         ["git", "add", str(manifest_path)],
         ["git", "commit", "-m", f"chore: deploy {app_name} via golden path"],
         ["git", "push"],
-    ]:
+    ]
+
+    for cmd in cmds:
         result = subprocess.run(cmd, capture_output=True, text=True)
+
+        # git commit exits with code 1 when nothing to commit — handle gracefully
+        if cmd[1] == "commit" and result.returncode == 1 and "nothing to commit" in result.stdout:
+            print(f"  ✓ git commit (no changes — already up to date)")
+            continue
+
         if result.returncode != 0:
             print(f"❌ Failed: {' '.join(cmd)}\n{result.stderr}")
             sys.exit(1)
+
         print(f"  ✓ {' '.join(cmd)}")
 
     print(f"\n✅ Pushed to Git.")
