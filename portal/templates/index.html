@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Platform Portal — Golden Path</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Reset & Variables ─────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --sidebar-bg:     #171717;
+      --sidebar-hover:  #282828;
+      --sidebar-active: #1f3d2a;
+      --brand:          #36b37e;
+      --brand-dark:     #2d9469;
+      --brand-glow:     rgba(54, 179, 126, 0.15);
+      --content-bg:     #f8f8f8;
+      --card-bg:        #ffffff;
+      --border:         #e8e8e8;
+      --text-primary:   #1a1a1a;
+      --text-secondary: #6b7280;
+      --text-muted:     #9ca3af;
+      --error:          #ef4444;
+      --error-bg:       #fef2f2;
+      --success:        #10b981;
+      --success-bg:     #ecfdf5;
+      --tag-bg:         #f3f4f6;
+      --sidebar-text:   rgba(255,255,255,0.75);
+      --sidebar-text-active: #ffffff;
+      --input-border:   #d1d5db;
+      --input-focus:    #36b37e;
+      --shadow-sm:      0 1px 3px rgba(0,0,0,0.08);
+      --shadow-md:      0 4px 16px rgba(0,0,0,0.08);
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--content-bg);
+      color: var(--text-primary);
+      display: flex;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Sidebar ────────────────────────────────────────────────── */
+    .sidebar {
+      width: 220px;
+      min-height: 100vh;
+      background: var(--sidebar-bg);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 20px 16px 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      background: var(--brand);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      color: #fff;
+      font-family: 'DM Mono', monospace;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: #ffffff;
+      letter-spacing: -0.01em;
+    }
+
+    .sidebar-search {
+      padding: 12px 12px 8px;
+    }
+
+    .sidebar-search-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 6px;
+      padding: 7px 10px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .sidebar-search-box:hover { background: rgba(255,255,255,0.1); }
+
+    .sidebar-search-box span {
+      font-size: 12px;
+      color: rgba(255,255,255,0.4);
+    }
+
+    .search-icon { width: 14px; height: 14px; opacity: 0.4; fill: white; }
+
+    .sidebar-nav { flex: 1; padding: 4px 0; }
+
+    .nav-section-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.3);
+      padding: 12px 16px 4px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 16px;
+      font-size: 13.5px;
+      color: var(--sidebar-text);
+      cursor: pointer;
+      border-radius: 0;
+      transition: background 0.12s, color 0.12s;
+      text-decoration: none;
+      position: relative;
+    }
+
+    .nav-item:hover {
+      background: var(--sidebar-hover);
+      color: var(--sidebar-text-active);
+    }
+
+    .nav-item.active {
+      background: var(--sidebar-active);
+      color: var(--sidebar-text-active);
+    }
+
+    .nav-item.active::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 3px;
+      background: var(--brand);
+      border-radius: 0 2px 2px 0;
+    }
+
+    .nav-icon {
+      width: 16px;
+      height: 16px;
+      opacity: 0.7;
+      flex-shrink: 0;
+    }
+
+    .nav-item.active .nav-icon,
+    .nav-item:hover .nav-icon { opacity: 1; }
+
+    .sidebar-footer {
+      padding: 12px 16px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .sidebar-footer .nav-item { padding: 8px 0; }
+
+    /* ── Main Content ───────────────────────────────────────────── */
+    .main {
+      margin-left: 220px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* ── Top Header ─────────────────────────────────────────────── */
+    .topbar {
+      background: var(--card-bg);
+      border-bottom: 1px solid var(--border);
+      padding: 0 32px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .topbar-breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .topbar-breadcrumb .current {
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .topbar-link {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--brand);
+      text-decoration: none;
+      padding: 5px 10px;
+      border: 1px solid var(--brand);
+      border-radius: 4px;
+      transition: background 0.15s;
+    }
+
+    .topbar-link:hover { background: var(--brand-glow); }
+
+    /* ── Page Header ────────────────────────────────────────────── */
+    .page-header {
+      background: var(--sidebar-bg);
+      color: white;
+      padding: 28px 32px 24px;
+    }
+
+    .page-header h1 {
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+
+    .page-header p {
+      font-size: 13.5px;
+      color: rgba(255,255,255,0.55);
+      margin-top: 6px;
+    }
+
+    .header-tags {
+      display: flex;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .tag {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: rgba(54,179,126,0.2);
+      color: var(--brand);
+      border: 1px solid rgba(54,179,126,0.3);
+      font-family: 'DM Mono', monospace;
+    }
+
+    /* ── Content Area ───────────────────────────────────────────── */
+    .content {
+      padding: 32px;
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 24px;
+      align-items: start;
+      max-width: 1100px;
+    }
+
+    /* ── Form Card ──────────────────────────────────────────────── */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      padding: 20px 24px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-header h2 {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .card-header p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+      line-height: 1.5;
+    }
+
+    .card-body { padding: 24px; }
+
+    /* ── Form Fields ────────────────────────────────────────────── */
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .step {
+      display: flex;
+      gap: 16px;
+      padding-bottom: 28px;
+      position: relative;
+    }
+
+    .step:not(:last-child)::before {
+      content: '';
+      position: absolute;
+      left: 15px;
+      top: 32px;
+      bottom: 0;
+      width: 2px;
+      background: var(--border);
+    }
+
+    .step-number {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--brand);
+      color: white;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-family: 'DM Mono', monospace;
+      position: relative;
+      z-index: 1;
+    }
+
+    .step-content { flex: 1; padding-top: 4px; }
+
+    .step-title {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--text-primary);
+    }
+
+    .step-desc {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+
+    .form-group { margin-bottom: 16px; }
+    .form-group:last-child { margin-bottom: 0; }
+
+    label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-primary);
+      margin-bottom: 5px;
+    }
+
+    label .required { color: var(--error); margin-left: 2px; }
+    label .hint { font-weight: 400; color: var(--text-muted); margin-left: 4px; }
+
+    input, select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--input-border);
+      border-radius: 6px;
+      font-size: 13.5px;
+      font-family: 'DM Sans', sans-serif;
+      color: var(--text-primary);
+      background: white;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--input-focus);
+      box-shadow: 0 0 0 3px var(--brand-glow);
+    }
+
+    input::placeholder { color: var(--text-muted); }
+
+    .field-hint {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .field-error {
+      font-size: 11.5px;
+      color: var(--error);
+      margin-top: 4px;
+      display: none;
+    }
+
+    input.has-error, select.has-error {
+      border-color: var(--error);
+      box-shadow: 0 0 0 3px rgba(239,68,68,0.1);
+    }
+
+    /* ── Review Step ────────────────────────────────────────────── */
+    .review-panel {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px 16px;
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      line-height: 1.7;
+      color: var(--text-secondary);
+    }
+
+    .review-row { display: flex; gap: 8px; }
+    .review-key { color: var(--text-muted); min-width: 90px; }
+    .review-val { color: var(--text-primary); font-weight: 500; }
+    .review-val.env-dev   { color: #3b82f6; }
+    .review-val.env-staging { color: #f59e0b; }
+    .review-val.env-prod  { color: var(--error); }
+
+    /* ── Submit Button ──────────────────────────────────────────── */
+    .btn-deploy {
+      width: 100%;
+      padding: 12px 24px;
+      background: var(--brand);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: 'DM Sans', sans-serif;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s, box-shadow 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .btn-deploy:hover {
+      background: var(--brand-dark);
+      box-shadow: 0 4px 12px rgba(54,179,126,0.3);
+    }
+
+    .btn-deploy:active { transform: scale(0.99); }
+    .btn-deploy:disabled {
+      background: #9ca3af;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-icon { width: 16px; height: 16px; fill: white; }
+
+    .spinner {
+      width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      display: none;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Error Banner ───────────────────────────────────────────── */
+    .error-banner {
+      background: var(--error-bg);
+      border: 1px solid rgba(239,68,68,0.2);
+      border-radius: 6px;
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      display: none;
+    }
+
+    .error-banner-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--error);
+      margin-bottom: 6px;
+    }
+
+    .error-list {
+      font-size: 12.5px;
+      color: #b91c1c;
+      list-style: none;
+    }
+
+    .error-list li::before { content: '→ '; }
+
+    /* ── Success State ──────────────────────────────────────────── */
+    .success-panel {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .success-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 20px 24px;
+      background: var(--success-bg);
+      border-bottom: 1px solid rgba(16,185,129,0.15);
+    }
+
+    .success-icon {
+      width: 36px; height: 36px;
+      background: var(--success);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .success-icon svg { width: 18px; height: 18px; stroke: white; fill: none; stroke-width: 2.5; }
+
+    .success-header h3 {
+      font-size: 15px;
+      font-weight: 600;
+      color: #065f46;
+    }
+
+    .success-header p {
+      font-size: 12.5px;
+      color: #6b7280;
+      margin-top: 1px;
+    }
+
+    .success-body { padding: 24px; }
+
+    .pipeline {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      margin-bottom: 24px;
+    }
+
+    .pipeline-step {
+      flex: 1;
+      text-align: center;
+    }
+
+    .pipeline-dot {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: var(--brand);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 6px;
+      font-size: 14px;
+    }
+
+    .pipeline-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .pipeline-connector {
+      height: 2px;
+      flex: 0.5;
+      background: var(--brand);
+      margin-bottom: 22px;
+    }
+
+    .success-links {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .success-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      text-decoration: none;
+      color: var(--text-primary);
+      background: white;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      gap: 12px;
+    }
+
+    .success-link:hover {
+      border-color: var(--brand);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .link-info { display: flex; align-items: center; gap: 10px; }
+
+    .link-badge {
+      width: 32px; height: 32px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 14px;
+    }
+
+    .link-badge.git   { background: #f3f4f6; }
+    .link-badge.argo  { background: #eff6ff; }
+    .link-badge.manifest { background: #f0fdf4; }
+
+    .link-text { font-size: 13px; font-weight: 500; }
+    .link-sub  { font-size: 11.5px; color: var(--text-muted); margin-top: 1px; font-family: 'DM Mono', monospace; }
+
+    .link-arrow { color: var(--text-muted); font-size: 16px; }
+
+    .deploy-again {
+      margin-top: 16px;
+      text-align: center;
+    }
+
+    .btn-again {
+      font-size: 13px;
+      color: var(--brand);
+      background: none;
+      border: 1px solid var(--brand);
+      border-radius: 6px;
+      padding: 7px 16px;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      transition: background 0.15s;
+    }
+
+    .btn-again:hover { background: var(--brand-glow); }
+
+    /* ── Right Column ───────────────────────────────────────────── */
+    .info-col { display: flex; flex-direction: column; gap: 16px; }
+
+    .info-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .info-card-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .info-card-header .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--brand);
+    }
+
+    .info-card-body { padding: 16px 18px; }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 12.5px;
+    }
+
+    .info-row:last-child { border-bottom: none; }
+    .info-row-key { color: var(--text-secondary); }
+
+    .info-row-val {
+      font-weight: 500;
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+    }
+
+    .badge {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .badge-green { background: #dcfce7; color: #166534; }
+    .badge-blue  { background: #dbeafe; color: #1d4ed8; }
+    .badge-gray  { background: #f3f4f6; color: #374151; }
+
+    .flow-steps { display: flex; flex-direction: column; gap: 0; }
+
+    .flow-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 0;
+      position: relative;
+    }
+
+    .flow-step:not(:last-child)::before {
+      content: '';
+      position: absolute;
+      left: 11px;
+      top: 28px;
+      bottom: -4px;
+      width: 1px;
+      background: var(--border);
+    }
+
+    .flow-num {
+      width: 24px; height: 24px;
+      border-radius: 50%;
+      background: var(--tag-bg);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--text-secondary);
+      position: relative;
+      z-index: 1;
+    }
+
+    .flow-text { font-size: 12.5px; color: var(--text-secondary); line-height: 1.5; padding-top: 3px; }
+    .flow-text strong { color: var(--text-primary); }
+
+    .maturity-bar { margin-top: 4px; }
+
+    .maturity-level {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 0;
+      font-size: 12px;
+    }
+
+    .maturity-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .maturity-dot.active { background: var(--brand); }
+    .maturity-dot.inactive { background: var(--border); }
+
+    .maturity-name { color: var(--text-secondary); flex: 1; }
+    .maturity-name.active { color: var(--text-primary); font-weight: 500; }
+
+    /* ── Env selector visual ────────────────────────────────────── */
+    .env-options {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .env-option {
+      padding: 10px 8px;
+      border: 2px solid var(--border);
+      border-radius: 6px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s;
+      background: white;
+    }
+
+    .env-option:hover { border-color: var(--brand); background: var(--brand-glow); }
+
+    .env-option.selected { border-color: var(--brand); background: var(--brand-glow); }
+
+    .env-option-label { font-size: 13px; font-weight: 600; display: block; }
+    .env-option-sub   { font-size: 10.5px; color: var(--text-muted); margin-top: 2px; display: block; }
+
+    .env-option.selected .env-option-label { color: var(--brand-dark); }
+
+    #env-select { display: none; }
+  </style>
+</head>
+<body>
+
+<!-- ── Sidebar ─────────────────────────────────────────────────────── -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon">P</div>
+    <span class="brand-name">Platform Portal</span>
+  </div>
+
+  <div class="sidebar-search">
+    <div class="sidebar-search-box">
+      <svg class="search-icon" viewBox="0 0 16 16"><path d="M6.5 1a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM0 6.5a6.5 6.5 0 1111.613 4.053l3.667 3.667a.75.75 0 01-1.06 1.06l-3.668-3.667A6.5 6.5 0 010 6.5z"/></svg>
+      <span>Search…</span>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <a class="nav-item" href="#">
+      <svg class="nav-icon" viewBox="0 0 20 20" fill="currentColor"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/></svg>
+      Home
+    </a>
+    <a class="nav-item" href="#">
+      <svg class="nav-icon" viewBox="0 0 20 20" fill="currentColor"><path d="M7 3a1 1 0 000 2h6a1 1 0 100-2H7zM4 7a1 1 0 011-1h10a1 1 0 110 2H5a1 1 0 01-1-1zM2 11a2 2 0 012-2h12a2 2 0 012 2v4a2 2 0 01-2 2H4a2 2 0 01-2-2v-4z"/></svg>
+      Catalog
+    </a>
+    <a class="nav-item" href="#">
+      <svg class="nav-icon" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M12.316 3.051a1 1 0 01.633 1.265l-4 12a1 1 0 11-1.898-.632l4-12a1 1 0 011.265-.633zM5.707 6.293a1 1 0 010 1.414L3.414 10l2.293 2.293a1 1 0 11-1.414 1.414l-3-3a1 1 0 010-1.414l3-3a1 1 0 011.414 0zm8.586 0a1 1 0 011.414 0l3 3a1 1 0 010 1.414l-3 3a1 1 0 11-1.414-1.414L16.586 10l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+      APIs
+    </a>
+    <a class="nav-item" href="#">
+      <svg class="nav-icon" viewBox="0 0 20 20" fill="currentColor"><path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.968 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z"/></svg>
+      Docs
+    </a>
+
+    <div class="nav-section-label">Deployments</div>
+    <a class="nav-item active" href="#">
+      <svg class="nav-icon" viewBox="0 0 20 20" fill="currentColor"><path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z"/></svg>
+      Golden Path
+    </a>
+    <a class="nav-item" href="#">
+      <svg class="nav-icon" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd"/></svg>
+      Settings
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <a class="nav-item" href="http://128.203.68.219" target="_blank">
+      <svg class="nav-icon" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M6.672 1.911a1 1 0 10-1.932.518l.259.966a1 1 0 001.932-.518l-.26-.966zM2.429 4.74a1 1 0 10-.517 1.932l.966.259a1 1 0 00.517-1.932l-.966-.26zm8.814-.569a1 1 0 00-1.415-1.414l-.707.707a1 1 0 101.415 1.415l.707-.708zm-7.071 7.072l.707-.707A1 1 0 003.465 9.12l-.708.707a1 1 0 101.415 1.415zm3.2-5.171a1 1 0 00-1.3 1.3l4 10a1 1 0 001.823.075l1.38-2.759 3.018 3.02a1 1 0 001.414-1.415l-3.019-3.02 2.76-1.379a1 1 0 00-.076-1.822l-10-4z" clip-rule="evenodd"/></svg>
+      ArgoCD
+    </a>
+  </div>
+</aside>
+
+<!-- ── Main ────────────────────────────────────────────────────────── -->
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-breadcrumb">
+      <span>Deployments</span>
+      <span>›</span>
+      <span class="current">Golden Path Template</span>
+    </div>
+    <div class="topbar-actions">
+      <a class="topbar-link" href="https://github.com/techmaharaj/golden-path-construction-demo" target="_blank">View Repo →</a>
+    </div>
+  </div>
+
+  <div class="page-header">
+    <h1>Deploy an Application</h1>
+    <p>Platform-enforced deployment via the Golden Path. No YAML. No kubectl.</p>
+    <div class="header-tags">
+      <span class="tag">platform</span>
+      <span class="tag">golden-path</span>
+      <span class="tag">kubernetes</span>
+    </div>
+  </div>
+
+  <div class="content">
+    <!-- ── Form ── -->
+    <div class="card" id="form-card">
+      <div class="card-header">
+        <h2>Application Details</h2>
+        <p>Fill in the fields below. The platform handles validation, manifest generation, and deployment.</p>
+      </div>
+      <div class="card-body">
+
+        <div class="error-banner" id="error-banner">
+          <div class="error-banner-title">⚠ Fix the following before deploying</div>
+          <ul class="error-list" id="error-list"></ul>
+        </div>
+
+        <form id="deploy-form" novalidate>
+          <div class="steps">
+
+            <!-- Step 1: App Identity -->
+            <div class="step">
+              <div class="step-number">1</div>
+              <div class="step-content">
+                <div class="step-title">Application Identity</div>
+                <div class="step-desc">Name and image tag for your application.</div>
+                <div class="form-group">
+                  <label>App Name <span class="required">*</span> <span class="hint">— lowercase, DNS-compatible</span></label>
+                  <input type="text" id="name" placeholder="e.g. web-app" autocomplete="off" />
+                  <div class="field-hint">Must start with a letter. Only lowercase letters, numbers, and hyphens.</div>
+                  <div class="field-error" id="name-error"></div>
+                </div>
+                <div class="form-group">
+                  <label>Image Tag <span class="required">*</span> <span class="hint">— no :latest</span></label>
+                  <input type="text" id="image" placeholder="e.g. nginx:1.25" autocomplete="off" />
+                  <div class="field-hint">Must include a specific version tag.</div>
+                  <div class="field-error" id="image-error"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Step 2: Ownership -->
+            <div class="step">
+              <div class="step-number">2</div>
+              <div class="step-content">
+                <div class="step-title">Ownership</div>
+                <div class="step-desc">Which team owns this deployment?</div>
+                <div class="form-group">
+                  <label>Team <span class="required">*</span></label>
+                  <input type="text" id="team" placeholder="e.g. platform-team" autocomplete="off" />
+                  <div class="field-error" id="team-error"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Step 3: Environment -->
+            <div class="step">
+              <div class="step-number">3</div>
+              <div class="step-content">
+                <div class="step-title">Environment</div>
+                <div class="step-desc">The platform sets replicas and resource limits automatically.</div>
+                <div class="env-options">
+                  <div class="env-option selected" data-env="dev" onclick="selectEnv('dev')">
+                    <span class="env-option-label">dev</span>
+                    <span class="env-option-sub">1 replica</span>
+                  </div>
+                  <div class="env-option" data-env="staging" onclick="selectEnv('staging')">
+                    <span class="env-option-label">staging</span>
+                    <span class="env-option-sub">2 replicas</span>
+                  </div>
+                  <div class="env-option" data-env="prod" onclick="selectEnv('prod')">
+                    <span class="env-option-label">prod</span>
+                    <span class="env-option-sub">3 replicas</span>
+                  </div>
+                </div>
+                <select id="env-select">
+                  <option value="dev" selected>dev</option>
+                  <option value="staging">staging</option>
+                  <option value="prod">prod</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Step 4: Review -->
+            <div class="step">
+              <div class="step-number">4</div>
+              <div class="step-content">
+                <div class="step-title">Review</div>
+                <div class="step-desc">Confirm before deploying.</div>
+                <div class="review-panel" id="review-panel">
+                  <div class="review-row"><span class="review-key">app:</span><span class="review-val" id="review-name">—</span></div>
+                  <div class="review-row"><span class="review-key">image:</span><span class="review-val" id="review-image">—</span></div>
+                  <div class="review-row"><span class="review-key">team:</span><span class="review-val" id="review-team">—</span></div>
+                  <div class="review-row"><span class="review-key">env:</span><span class="review-val" id="review-env">dev</span></div>
+                  <div class="review-row"><span class="review-key">replicas:</span><span class="review-val" id="review-replicas">1</span></div>
+                  <div class="review-row"><span class="review-key">namespace:</span><span class="review-val">demo</span></div>
+                </div>
+                <button type="submit" class="btn-deploy" id="deploy-btn">
+                  <div class="spinner" id="spinner"></div>
+                  <svg class="btn-icon" id="btn-icon" viewBox="0 0 20 20"><path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z"/></svg>
+                  <span id="btn-text">Deploy via Golden Path</span>
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ── Success ── -->
+    <div class="card success-panel" id="success-panel">
+      <div class="success-header">
+        <div class="success-icon">
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <div>
+          <h3>Deployment triggered successfully</h3>
+          <p id="success-subtitle">Pushed to Git — ArgoCD is syncing now</p>
+        </div>
+      </div>
+      <div class="success-body">
+        <div class="pipeline">
+          <div class="pipeline-step">
+            <div class="pipeline-dot">✓</div>
+            <div class="pipeline-label">Validated</div>
+          </div>
+          <div class="pipeline-connector"></div>
+          <div class="pipeline-step">
+            <div class="pipeline-dot">✓</div>
+            <div class="pipeline-label">Git Push</div>
+          </div>
+          <div class="pipeline-connector"></div>
+          <div class="pipeline-step">
+            <div class="pipeline-dot">⟳</div>
+            <div class="pipeline-label">ArgoCD Sync</div>
+          </div>
+          <div class="pipeline-connector"></div>
+          <div class="pipeline-step">
+            <div class="pipeline-dot">✓</div>
+            <div class="pipeline-label">Live</div>
+          </div>
+        </div>
+
+        <div class="success-links">
+          <a class="success-link" id="link-commit" href="#" target="_blank">
+            <div class="link-info">
+              <div class="link-badge git">🔗</div>
+              <div>
+                <div class="link-text">View Git Commit</div>
+                <div class="link-sub" id="commit-sha-display">—</div>
+              </div>
+            </div>
+            <span class="link-arrow">↗</span>
+          </a>
+          <a class="success-link" id="link-manifest" href="#" target="_blank">
+            <div class="link-info">
+              <div class="link-badge manifest">📄</div>
+              <div>
+                <div class="link-text">View Generated Manifest</div>
+                <div class="link-sub">apps/&lt;app&gt;/manifest.yaml</div>
+              </div>
+            </div>
+            <span class="link-arrow">↗</span>
+          </a>
+          <a class="success-link" href="http://128.203.68.219/applications/argocd/golden-path-demo" target="_blank">
+            <div class="link-info">
+              <div class="link-badge argo">🔄</div>
+              <div>
+                <div class="link-text">Watch in ArgoCD</div>
+                <div class="link-sub">golden-path-demo → syncing</div>
+              </div>
+            </div>
+            <span class="link-arrow">↗</span>
+          </a>
+        </div>
+
+        <div class="deploy-again">
+          <button class="btn-again" onclick="resetForm()">← Deploy another app</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Right Column ── -->
+    <div class="info-col">
+
+      <div class="info-card">
+        <div class="info-card-header">
+          <div class="dot"></div>
+          Platform Standards
+        </div>
+        <div class="info-card-body">
+          <div class="info-row">
+            <span class="info-row-key">Namespace</span>
+            <span class="info-row-val">demo</span>
+          </div>
+          <div class="info-row">
+            <span class="info-row-key">Managed by</span>
+            <span class="info-row-val">platform-golden-path</span>
+          </div>
+          <div class="info-row">
+            <span class="info-row-key">GitOps engine</span>
+            <span class="info-row-val">ArgoCD</span>
+          </div>
+          <div class="info-row">
+            <span class="info-row-key">Sync policy</span>
+            <span class="info-row-val">automated</span>
+          </div>
+          <div class="info-row">
+            <span class="info-row-key">Image policy</span>
+            <span class="info-row-val">no :latest</span>
+          </div>
+          <div class="info-row">
+            <span class="info-row-key">Health checks</span>
+            <span class="info-row-val">enforced</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <div class="info-card-header">
+          <div class="dot"></div>
+          What happens when you deploy
+        </div>
+        <div class="info-card-body">
+          <div class="flow-steps">
+            <div class="flow-step">
+              <div class="flow-num">1</div>
+              <div class="flow-text"><strong>Validation</strong> — platform rejects bad configs before anything runs</div>
+            </div>
+            <div class="flow-step">
+              <div class="flow-num">2</div>
+              <div class="flow-text"><strong>Manifest generated</strong> — standards enforced, limits set per environment</div>
+            </div>
+            <div class="flow-step">
+              <div class="flow-num">3</div>
+              <div class="flow-text"><strong>Git push</strong> — manifest committed to <code>apps/</code> folder</div>
+            </div>
+            <div class="flow-step">
+              <div class="flow-num">4</div>
+              <div class="flow-text"><strong>ArgoCD syncs</strong> — detects change, deploys automatically</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <div class="info-card-header">
+          <div class="dot"></div>
+          Maturity Level
+        </div>
+        <div class="info-card-body">
+          <div class="maturity-bar">
+            <div class="maturity-level"><div class="maturity-dot inactive"></div><span class="maturity-name">Provisional — scattered scripts</span></div>
+            <div class="maturity-level"><div class="maturity-dot inactive"></div><span class="maturity-name">Operational — standardized scripts</span></div>
+            <div class="maturity-level"><div class="maturity-dot inactive"></div><span class="maturity-name">Scalable — validated + GitOps</span></div>
+            <div class="maturity-level"><div class="maturity-dot active"></div><span class="maturity-name active">Optimizing — self-service portal ← you are here</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</main>
+
+<script>
+  // ── Environment selector ──────────────────────────────────────────
+  const replicaMap = { dev: 1, staging: 2, prod: 3 };
+
+  function selectEnv(env) {
+    document.querySelectorAll('.env-option').forEach(el => el.classList.remove('selected'));
+    document.querySelector(`.env-option[data-env="${env}"]`).classList.add('selected');
+    document.getElementById('env-select').value = env;
+    updateReview();
+  }
+
+  // ── Live review update ────────────────────────────────────────────
+  function updateReview() {
+    const name  = document.getElementById('name').value.trim() || '—';
+    const image = document.getElementById('image').value.trim() || '—';
+    const team  = document.getElementById('team').value.trim() || '—';
+    const env   = document.getElementById('env-select').value;
+
+    document.getElementById('review-name').textContent    = name;
+    document.getElementById('review-image').textContent   = image;
+    document.getElementById('review-team').textContent    = team;
+    document.getElementById('review-env').textContent     = env;
+    document.getElementById('review-replicas').textContent = replicaMap[env];
+
+    const envEl = document.getElementById('review-env');
+    envEl.className = `review-val env-${env}`;
+  }
+
+  ['name', 'image', 'team'].forEach(id => {
+    document.getElementById(id).addEventListener('input', updateReview);
+  });
+
+  // ── Form submit ───────────────────────────────────────────────────
+  document.getElementById('deploy-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const btn     = document.getElementById('deploy-btn');
+    const spinner = document.getElementById('spinner');
+    const btnIcon = document.getElementById('btn-icon');
+    const btnText = document.getElementById('btn-text');
+
+    btn.disabled = true;
+    spinner.style.display = 'block';
+    btnIcon.style.display = 'none';
+    btnText.textContent   = 'Validating and deploying…';
+
+    document.getElementById('error-banner').style.display = 'none';
+    ['name', 'image', 'team'].forEach(id => {
+      document.getElementById(id).classList.remove('has-error');
+      document.getElementById(`${id}-error`).style.display = 'none';
+    });
+
+    const payload = {
+      name:        document.getElementById('name').value.trim(),
+      image:       document.getElementById('image').value.trim(),
+      team:        document.getElementById('team').value.trim(),
+      environment: document.getElementById('env-select').value,
+    };
+
+    try {
+      const res  = await fetch('/deploy', {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify(payload),
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        showSuccess(data);
+      } else {
+        showErrors(data.errors || ['Something went wrong. Please try again.']);
+        btn.disabled = false;
+        spinner.style.display = 'none';
+        btnIcon.style.display = 'block';
+        btnText.textContent   = 'Deploy via Golden Path';
+      }
+    } catch (err) {
+      showErrors(['Network error — is the portal running?']);
+      btn.disabled = false;
+      spinner.style.display = 'none';
+      btnIcon.style.display = 'block';
+      btnText.textContent   = 'Deploy via Golden Path';
+    }
+  });
+
+  function showErrors(errors) {
+    const banner = document.getElementById('error-banner');
+    const list   = document.getElementById('error-list');
+    list.innerHTML = errors.map(e => `<li>${e}</li>`).join('');
+    banner.style.display = 'block';
+    banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function showSuccess(data) {
+    document.getElementById('form-card').style.display      = 'none';
+    const panel = document.getElementById('success-panel');
+    panel.style.display = 'block';
+
+    document.getElementById('success-subtitle').textContent =
+      `${data.app_name} → ${data.environment} (${data.replicas} replica${data.replicas > 1 ? 's' : ''}) — ArgoCD is syncing now`;
+
+    document.getElementById('link-commit').href      = data.commit_url;
+    document.getElementById('commit-sha-display').textContent = `commit: ${data.commit_sha}`;
+    document.getElementById('link-manifest').href   = data.manifest_url;
+  }
+
+  function resetForm() {
+    document.getElementById('success-panel').style.display = 'none';
+    document.getElementById('form-card').style.display     = 'block';
+    document.getElementById('deploy-form').reset();
+    selectEnv('dev');
+    updateReview();
+    const btn = document.getElementById('deploy-btn');
+    btn.disabled = false;
+    document.getElementById('spinner').style.display  = 'none';
+    document.getElementById('btn-icon').style.display = 'block';
+    document.getElementById('btn-text').textContent   = 'Deploy via Golden Path';
+  }
+</script>
+</body>
+</html>
