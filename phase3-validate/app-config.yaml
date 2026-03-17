@@ -1,0 +1,4 @@
+name: "web-app"
+image: "nginx:1.25"
+team: "platform-demo"
+environment: "dev"

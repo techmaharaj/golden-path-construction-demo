@@ -1,0 +1,2 @@
+name: BadApp           # ❌ capital letter
+image: nginx:latest   # ❌ latest tag
